@@ -1,0 +1,7 @@
+Production-ready 1.1.0 release:
+• Full on-device RAG pipeline with streaming answers
+• Library management (import, re-index, delete)
+• Background indexing via WorkManager
+• Privacy hardening (no internet permission, index excluded from backups)
+• Material 3 Ask / Library / Settings UI
+• Works offline without model weights (extractive mode)

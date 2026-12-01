@@ -1,20 +1,76 @@
-# Android
+# Built application files
+*.apk
+*.aar
+*.ap_
+*.aab
+
+# Files for the ART/Dalvik VM
+*.dex
+
+# Java class files
+*.class
+
+# Generated files
+bin/
+gen/
+out/
+release/
+
+# Gradle files
+.gradle/
+build/
+**/build/
+
+# Local configuration file (sdk path, etc)
+local.properties
+keystore.properties
+*.jks
+*.keystore
+
+# Android Studio / IntelliJ
 *.iml
-.gradle
-/local.properties
-/.idea/caches
-/.idea/libraries
-/.idea/modules.xml
-/.idea/workspace.xml
-/.idea/navEditor.xml
-/.idea/assetWizardSettings.xml
-.DS_Store
-/build
-/captures
+.idea/
+.navigation/
+captures/
 .externalNativeBuild
 .cxx
-local.properties
+*.hprof
+.DS_Store
+
+# NDK
+obj/
+
+# Fastlane
+fastlane/report.xml
+fastlane/Preview.html
+fastlane/screenshots
+fastlane/test_output
 
 # Jenkins
 jenkins_home/
-app/build/
+
+# OS
+Thumbs.db
+.DS_Store
+
+# Logs & temp
+*.log
+*.tmp
+*.swp
+*~
+
+# Model weights (large binary assets — do not commit)
+app/src/main/assets/*.bin
+app/src/main/assets/*.tflite
+app/src/main/assets/*.task
+app/src/main/assets/gemma*
+app/src/main/assets/models/
+
+# Test / scratch artifacts
+TestRun.*
+test_gemma_script.kts
+push_to_github.ps1
+
+# Coverage
+coverage/
+*.exec

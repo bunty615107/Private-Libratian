@@ -72,5 +72,7 @@ To get started with local development:
 
 * **Kotlin**: Follow the official [Kotlin Coding Conventions](https://kotlinlang.org/docs/coding-conventions.html).
 * **Jetpack Compose**: Follow standard Jetpack Compose guidelines for structuring UI components.
-* **Architecture**: The project uses an MVVM (Model-View-ViewModel) architecture with Coroutines and Flow. Maintain this structure for new features.
-* **Documentation**: Document public classes, functions, and complex logic blocks to make the code easier for others to understand.
+* **Architecture**: MVVM with a manual `AppContainer` composition root, repositories, and Coroutines/Flow. Keep UI free of Android framework details where practical.
+* **Privacy**: Do not add analytics SDKs, advertising IDs, or `INTERNET` permission unless a feature truly requires it and is documented.
+* **Tests**: Add or update unit tests for pure logic (chunking, prompts, vector math, extractors). Run `./gradlew testDebugUnitTest` before opening a PR.
+* **Documentation**: Document public classes, functions, and complex logic blocks. Update `CHANGELOG.md` for user-visible changes.

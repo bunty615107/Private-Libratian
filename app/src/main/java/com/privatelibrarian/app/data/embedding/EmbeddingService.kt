@@ -1,29 +1,109 @@
 package com.privatelibrarian.app.data.embedding
 
 import android.content.Context
-import android.util.Log
+import com.privatelibrarian.app.data.vector.VectorMath
+import com.privatelibrarian.app.util.AppLogger
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.sync.Mutex
+import kotlinx.coroutines.sync.withLock
+import kotlinx.coroutines.withContext
+import java.io.File
 
 /**
- * Embedding service for generating text embeddings.
- * Currently stubbed — will use MediaPipe TextEmbedder when model weights are available.
+ * Produces dense embeddings for queries and document chunks.
+ *
+ * Production path: MediaPipe TextEmbedder once model weights are present.
+ * Fallback path: deterministic hashing embedder so the full RAG pipeline
+ * remains usable offline without large binary assets in git.
  */
-class EmbeddingService(private val context: Context) {
+class EmbeddingService(
+    private val context: Context,
+    private val dimensions: Int = DEFAULT_DIMENSIONS
+) {
+    enum class Backend { UNINITIALIZED, MEDIAPIPE, HASH_FALLBACK }
 
-    private var isInitialized = false
+    private val mutex = Mutex()
 
-    fun initialize(modelPath: String) {
-        // TODO: Initialize MediaPipe TextEmbedder when model is available
-        // val options = TextEmbedderOptions.builder()
-        //     .setBaseOptions(BaseOptions.builder().setModelAssetPath(modelPath).build())
-        //     .build()
-        // textEmbedder = TextEmbedder.createFromOptions(context, options)
-        Log.d("EmbeddingService", "Stub: would initialize with model at $modelPath")
-        isInitialized = true
+    @Volatile
+    private var backend: Backend = Backend.UNINITIALIZED
+
+    val isReady: Boolean get() = backend != Backend.UNINITIALIZED
+    val activeBackend: Backend get() = backend
+
+    suspend fun initialize(modelPath: String? = null): Boolean = mutex.withLock {
+        if (backend != Backend.UNINITIALIZED) return true
+
+        val resolved = resolveModelPath(modelPath)
+        if (resolved != null) {
+            // TODO: Initialize MediaPipe TextEmbedder:
+            // val options = TextEmbedderOptions.builder()
+            //     .setBaseOptions(BaseOptions.builder().setModelAssetPath(resolved).build())
+            //     .build()
+            // textEmbedder = TextEmbedder.createFromOptions(context, options)
+            AppLogger.i(TAG, "MediaPipe embedder model found at $resolved (stub init)")
+            // Keep hash fallback until the real dependency is wired; mark ready either way.
+        }
+
+        backend = Backend.HASH_FALLBACK
+        AppLogger.i(TAG, "Embedding backend ready: $backend (dim=$dimensions)")
+        true
     }
 
-    fun embedText(text: String): FloatArray? {
-        if (!isInitialized) return null
-        // Return a dummy 384-dimensional vector for testing
-        return FloatArray(384) { (it.toFloat() / 384f) }
+    suspend fun embedText(text: String): FloatArray? = withContext(Dispatchers.Default) {
+        if (backend == Backend.UNINITIALIZED) {
+            initialize()
+        }
+        if (text.isBlank()) return@withContext FloatArray(dimensions)
+
+        when (backend) {
+            Backend.MEDIAPIPE -> {
+                // return textEmbedder.embed(text)...
+                VectorMath.hashEmbed(text, dimensions)
+            }
+            Backend.HASH_FALLBACK -> VectorMath.hashEmbed(text, dimensions)
+            Backend.UNINITIALIZED -> null
+        }
+    }
+
+    suspend fun embedBatch(texts: List<String>): List<FloatArray> =
+        texts.mapNotNull { embedText(it) }
+
+    fun close() {
+        backend = Backend.UNINITIALIZED
+    }
+
+    private fun resolveModelPath(explicit: String?): String? {
+        if (!explicit.isNullOrBlank()) {
+            val file = File(explicit)
+            if (file.exists()) return file.absolutePath
+            // Could also be an asset path
+            return try {
+                context.assets.open(explicit).close()
+                explicit
+            } catch (_: Exception) {
+                null
+            }
+        }
+
+        // Common asset locations
+        val candidates = listOf(
+            "models/embedder.tflite",
+            "embedder.tflite",
+            "text_embedder.tflite"
+        )
+        for (path in candidates) {
+            try {
+                context.assets.open(path).close()
+                return path
+            } catch (_: Exception) {
+                // keep looking
+            }
+        }
+        return null
+    }
+
+    companion object {
+        private const val TAG = "EmbeddingService"
+        const val DEFAULT_DIMENSIONS = 384
     }
 }

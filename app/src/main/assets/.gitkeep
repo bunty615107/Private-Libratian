@@ -1,0 +1,4 @@
+# Place optional model weights here (not committed):
+#   models/gemma-2b-it-gpu-int4.bin
+#   models/embedder.tflite
+# See README.md for download instructions.

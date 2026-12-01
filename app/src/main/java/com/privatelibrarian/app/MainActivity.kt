@@ -3,44 +3,41 @@ package com.privatelibrarian.app
 import android.os.Bundle
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
+import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
-import androidx.compose.material3.Text
-import androidx.compose.runtime.Composable
+import androidx.compose.runtime.collectAsState
+import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.tooling.preview.Preview
+import androidx.core.splashscreen.SplashScreen.Companion.installSplashScreen
+import androidx.core.view.WindowCompat
+import com.privatelibrarian.app.data.preferences.UserPreferences
+import com.privatelibrarian.app.ui.navigation.PrivateLibrarianAppRoot
 import com.privatelibrarian.app.ui.theme.PrivateLibrarianTheme
 
 class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
+        installSplashScreen()
         super.onCreate(savedInstanceState)
+        WindowCompat.setDecorFitsSystemWindows(window, false)
+
+        val preferences = (application as PrivateLibrarianApp).container.userPreferences
+
         setContent {
-            PrivateLibrarianTheme {
-                // A surface container using the 'background' color from the theme
-                Surface(
-                    modifier = Modifier.fillMaxSize(),
-                    color = MaterialTheme.colorScheme.background
-                ) {
-                    Greeting("Private Librarian")
+            val themeModeName by preferences.darkThemeMode.collectAsState(
+                initial = UserPreferences.ThemeMode.SYSTEM.name
+            )
+            val darkTheme = when (themeModeName) {
+                UserPreferences.ThemeMode.DARK.name -> true
+                UserPreferences.ThemeMode.LIGHT.name -> false
+                else -> isSystemInDarkTheme()
+            }
+
+            PrivateLibrarianTheme(darkTheme = darkTheme) {
+                Surface(modifier = Modifier.fillMaxSize()) {
+                    PrivateLibrarianAppRoot()
                 }
             }
         }
-    }
-}
-
-@Composable
-fun Greeting(name: String, modifier: Modifier = Modifier) {
-    Text(
-        text = "Hello $name!",
-        modifier = modifier
-    )
-}
-
-@Preview(showBackground = true)
-@Composable
-fun GreetingPreview() {
-    PrivateLibrarianTheme {
-        Greeting("Android")
     }
 }

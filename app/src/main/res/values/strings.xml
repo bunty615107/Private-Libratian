@@ -1,3 +1,18 @@
+<?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="app_name">Private Librarian</string>
+    <string name="notification_channel_indexing">Document indexing</string>
+    <string name="notification_channel_indexing_desc">Background scanning and embedding of local documents</string>
+    <string name="notification_indexing_title">Indexing library</string>
+    <string name="notification_scanning_root">Scanning folder %1$d of %2$d</string>
+    <string name="cd_search">Search</string>
+    <string name="cd_clear">Clear</string>
+    <string name="cd_send">Ask</string>
+    <string name="home_title">Ask your library</string>
+    <string name="home_subtitle">Private, on-device answers from your local documents.</string>
+    <string name="library_title">Library</string>
+    <string name="settings_title">Settings</string>
+    <string name="privacy_blurb">No cloud sync, analytics, or network calls for AI. Your documents never leave this phone.</string>
+    <string name="error_empty_query">Enter a question about your documents.</string>
+    <string name="model_missing_hint">Place Gemma 4 weights in app/src/main/assets/ to enable full generation.</string>
 </resources>
