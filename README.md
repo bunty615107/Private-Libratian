@@ -1,194 +1,119 @@
 <div align="center">
 
-# 📚 Private-Libratian
+# Private-Libratian
 
 [![Build Status](https://img.shields.io/github/actions/workflow/status/bunty615107/Private-Libratian/build.yml?style=for-the-badge)](https://github.com/bunty615107/Private-Libratian/actions)
-[![Release Status](https://img.shields.io/github/actions/workflow/status/bunty615107/Private-Libratian/release.yml?style=for-the-badge&label=Release)](https://github.com/bunty615107/Private-Libratian/actions/workflows/release.yml)
-[![Version](https://img.shields.io/github/v/release/bunty615107/Private-Libratian?style=for-the-badge)](https://github.com/bunty615107/Private-Libratian/releases)
-[![License](https://img.shields.io/github/license/bunty615107/Private-Libratian?style=for-the-badge)](https://github.com/bunty615107/Private-Libratian/blob/main/LICENSE)
-[![Stars](https://img.shields.io/github/stars/bunty615107/Private-Libratian?style=for-the-badge)](https://github.com/bunty615107/Private-Libratian/stargazers)
-[![Forks](https://img.shields.io/github/forks/bunty615107/Private-Libratian?style=for-the-badge)](https://github.com/bunty615107/Private-Libratian/network/members)
-[![GitHub Release](https://img.shields.io/github/v/release/bunty615107/Private-Libratian?style=for-the-badge)](https://github.com/bunty615107/Private-Libratian/releases)
-[![F-Droid](https://img.shields.io/badge/F--Droid-Get_it_on-blue?logo=f-droid&style=for-the-badge)](https://f-droid.org/packages/com.privatelibrarian.app/)
+[![License: MIT](https://img.shields.io/github/license/bunty615107/Private-Libratian?style=for-the-badge)](LICENSE)
 
-**A cutting-edge, privacy-first AI assistant designed for Android that securely indexes local files and delivers intelligent, natural-language answers completely offline via Gemma 4.**
+**An early-stage, privacy-first Android app for asking natural-language questions about your own local documents, with indexing and AI inference designed to run entirely on the device.**
 
 </div>
 
 ---
 
-## 📖 About the Project
+## About the project
 
-Welcome to **Private-Libratian** – your ultimate personal, on-device document companion. Engineered with uncompromising privacy principles, it autonomously scans and indexes your local documents, PDFs, and notes without a single byte of sensitive data ever leaving your device. By harnessing the robust capabilities of **Gemma 4**, Private-Libratian empowers you to seamlessly query your documents in natural language and receive immediate, contextually precise answers right from your device.
+Private-Libratian (Private Librarian) is a Kotlin / Jetpack Compose Android project for private, on-device document question answering. The goal is a personal document companion that scans and indexes local files such as PDFs and notes, retrieves the relevant passages with semantic search, and answers questions with a local Gemma model, so that sensitive documents never have to be uploaded to a cloud service.
 
-Whether you are a researcher navigating vast archives of PDFs, a student reviewing course materials, or a professional retrieving critical data from local files, Private-Libratian guarantees complete data sovereignty while delivering state-of-the-art AI intelligence.
+It is aimed at people who keep sensitive material locally, for example researchers working through PDF archives, students reviewing course material, or professionals handling confidential files.
 
----
+## Project status
 
-## 📑 Table of Contents
+> **Work in progress.** The repository currently contains the app skeleton and the architecture for the pipeline, but several core pieces are stubs. Please read this section before relying on any feature described elsewhere.
 
-- [About the Project](#-about-the-project)
-- [Key Features](#-key-features)
-- [Tech Stack](#-tech-stack)
-- [Prerequisites](#-prerequisites)
-- [Installation](#-installation)
-- [Usage Examples](#-usage-examples)
-- [API Documentation](#-api-documentation)
-- [Contributing](#-contributing)
-- [License](#-license)
-- [Contact & Support](#-contact--support)
+| Component | Current state in the code |
+| --- | --- |
+| App entry point (`MainActivity`) | Shows a placeholder "Hello Private Librarian!" screen. The Compose `HomeScreen` (search bar and results list) exists but is not yet wired into `MainActivity`. |
+| Search UI (`HomeScreen`, `HomeViewModel`) | UI is implemented; searching is simulated and returns placeholder results ("Result 1", "Result 2", "Result 3"). |
+| Local LLM (`LlmService`) | Stub. Returns a fixed message; the MediaPipe GenAI dependency is commented out in `app/build.gradle`. |
+| Embeddings (`EmbeddingService`) | Stub. Returns a dummy 384-dimensional vector. |
+| Vector store (`ObjectBoxManager`) | Stub. ObjectBox initialization is skipped. |
+| PDF text extraction (`PDFExtractor`) | Stub. PdfBox-Android is not yet added as a dependency. |
+| Background indexing (`FileScannerWorker`, `WorkManagerHelper`) | Walks a folder and logs PDF files it finds; results are not yet stored in Room. The helper defines a daily periodic job that runs while charging and idle. |
+| Metadata storage (Room) | `DocumentEntity`, `EmbeddingEntity`, and `DocumentDao` are defined. |
 
----
+The manifest does not request the `INTERNET` permission, which fits the offline design.
 
-## ✨ Key Features
+## Planned features
 
-- 🔒 **100% Offline & Private:** Your data remains strictly on your device. No cloud sync, no tracking, pure privacy.
-- 🔍 **Semantic Search Engine:** Leverages the raw speed of **ObjectBox Vector DB** to perform high-dimensional semantic search in milliseconds.
-- 🧠 **Local LLM Intelligence:** Integrates **Gemma 4** (4-bit quantized) through MediaPipe, delivering accurate and coherent natural language processing on-the-go.
-- ⚙️ **Automated Background Indexing:** Utilizes Android's **WorkManager** for efficient, battery-friendly, automated document parsing and indexing in the background.
-- 🎨 **Search-First UI:** Boasts a sleek, modern, and highly intuitive Material 3 interface, crafted seamlessly using Jetpack Compose.
+These are the design goals of the project. As noted above, most are not fully implemented yet.
 
----
+- **Offline and private:** documents and queries stay on the device, with no cloud sync.
+- **Semantic search:** vector search over document embeddings (ObjectBox is the planned vector store).
+- **Local LLM answers:** Gemma via MediaPipe for on-device natural-language answers.
+- **Background indexing:** WorkManager jobs for battery-friendly document scanning.
+- **Search-first UI:** Material 3 interface built with Jetpack Compose.
 
-## 🛠️ Tech Stack
+## Tech stack
 
-- **UI Framework:** Kotlin, Jetpack Compose, Material 3
-- **App Logic:** Kotlin Coroutines & Flow
-- **Metadata Storage:** Room Database (SQLite)
-- **Vector Database:** ObjectBox (HNSW Vector Search)
-- **AI / Inference:** MediaPipe LLM Inference Engine (Gemma 4)
-- **DevOps / CI:** Gradle (8.4), Android Gradle Plugin 8.1.1, Jenkins CI/CD, GitHub Actions
+- **Language / UI:** Kotlin 1.9.0, Jetpack Compose (compiler extension 1.5.1), Material 3
+- **Storage:** Room 2.6.0 (SQLite)
+- **Background work:** WorkManager 2.8.1
+- **Planned AI components:** MediaPipe LLM Inference (Gemma), MediaPipe Text Embedder, ObjectBox, PdfBox-Android
+- **Build:** Gradle 8.4 (wrapper included), Android Gradle Plugin 8.1.1, compileSdk/targetSdk 34, minSdk 26
+- **CI:** GitHub Actions (`build.yml` runs lint, unit tests, and debug/release builds on JDK 17) and a `Jenkinsfile`
 
----
+## Prerequisites
 
-## ✅ Prerequisites
+- Android Studio (a version that supports Android Gradle Plugin 8.1.1)
+- JDK 17
+- An Android device or emulator running Android 8.0 (API 26) or newer
 
-To successfully build and deploy Private-Libratian, please ensure you have the following ready:
-- **Android Studio:** Iguana or higher recommended.
-- **Android Device:** A physical device or emulator running Android 8.0 (API level 26) or newer.
-- **Java Development Kit (JDK):** JDK 17 is recommended. If using JDK 21 or later, you must supply `--add-exports` arguments for `jdk.compiler` modules in your Gradle setup.
-- **Model Weights:** You must procure the **Gemma 4 weights** (E2B/E4B 4-bit quantized) necessary for the on-device inference engine.
+## Build and run
 
----
-
-## 🚀 Installation
-
-Follow these comprehensive steps to configure your local development environment:
-
-### 1. Clone the Repository
-Start by cloning the project to your local machine:
 ```bash
 git clone https://github.com/bunty615107/Private-Libratian.git
 cd Private-Libratian
+./gradlew assembleDebug
 ```
 
-### 2. Download and Setup Model Weights
-- Acquire the required Gemma 4 E2B/E4B 4-bit quantized models.
-- Move the model files into the designated assets directory:
-  ```text
-  app/src/main/assets/
-  ```
+The debug APK is written to `app/build/outputs/apk/debug/`. You can also open the project in Android Studio and run it from there.
 
-### 3. Configure Project Properties
-Ensure your local `gradle.properties` includes the standard AndroidX configuration:
-```properties
-android.useAndroidX=true
+Other useful commands:
+
+```bash
+./gradlew test           # unit tests
+./gradlew lint           # Android lint
+./gradlew assembleRelease
 ```
 
-### 4. Build the Project
-- Open the repository in Android Studio and trigger a Gradle sync.
-- Alternatively, compile the app directly from your terminal. Ensure the wrapper script is executable:
-  ```bash
-  chmod +x gradlew
-  ./gradlew assembleDebug
-  ```
-  *Note: If you encounter HTTP 429 errors from Maven Central, this is a known external throttling issue. Retry after a few moments.*
+If Maven Central returns HTTP 429 while downloading dependencies, wait a moment and retry.
 
-### 5. Install and Run
-- Deploy the compiled APK onto your Android device.
-- **Crucial Step:** Upon first launch, you must grant the requested file access permissions so the app can initiate the local indexing process.
+When the MediaPipe integration is enabled, the Gemma model files will need to be placed in `app/src/main/assets/`. That folder does not exist yet.
 
----
+## Project layout
 
-## 💡 Usage Examples
-
-Private-Libratian is engineered to be as intuitive as possible. Here is a brief guide to its core functionalities:
-
-### 1. Indexing Your Documents
-Once permissions are granted, the background engine will automatically begin scanning and indexing your designated folders. You can track this progress via a persistent notification or in the app's dedicated status screen.
-
-<div align="center">
-  <img src="https://via.placeholder.com/800x400?text=Screenshot:+Document+Indexing+in+Progress" alt="Indexing Progress Placeholder" width="80%">
-  <br/>
-  <i>Placeholder: View of the indexing status.</i>
-</div>
-
-### 2. Asking Questions
-Navigate to the main search bar and input your query. Private-Libratian will semantically retrieve the most relevant sections of your documents and utilize the local LLM to formulate a precise answer.
-
-<div align="center">
-  <img src="https://via.placeholder.com/800x400?text=Screenshot:+Querying+and+AI+Responses" alt="Answering Questions Placeholder" width="80%">
-  <br/>
-  <i>Placeholder: Asking a question and receiving an on-device answer.</i>
-</div>
-
----
-
-## 🔌 API Documentation
-
-*Because Private-Libratian operates entirely on-device, it does not expose an external REST API.*
-
-However, for developers looking to extend or modify the application, here are the core internal architectural components:
-- **`IndexManager`**: Orchestrates background document scanning and parsing workflows via WorkManager.
-- **`VectorSearchRepository`**: Manages all high-dimensional vector embeddings, inserts, and query operations interacting with the ObjectBox Vector DB.
-- **`LLMInferenceService`**: Serves as the primary bridge to the MediaPipe engine, facilitating local text generation queries against the Gemma 4 model.
-
-*(For exhaustive method descriptions and parameters, please consult the extensive KotlinDoc annotations throughout the source codebase.)*
-
----
-
-## 🤝 Contributing
-
-We believe in the power of open-source collaboration. Contributions, bug reports, and feature requests are immensely appreciated.
-
-1. **Fork the Project**
-2. **Create your Feature Branch** (`git checkout -b feature/IncredibleFeature`)
-3. **Commit your Changes** (`git commit -m 'Introduce IncredibleFeature'`)
-4. **Push to the Branch** (`git push origin feature/IncredibleFeature`)
-5. **Open a Pull Request**
-
-*Pro Tip: For a streamlined remote push, ensure Git is initialized and utilize the provided helper script:*
-```powershell
-.\push_to_github.ps1 -RepoUrl "https://github.com/bunty615107/Private-Libratian.git"
+```
+app/src/main/java/com/privatelibrarian/app/
+├── MainActivity.kt
+├── data/
+│   ├── embedding/     EmbeddingService (stub)
+│   ├── indexing/      FileScannerWorker, PDFExtractor (stub), WorkManagerHelper
+│   ├── llm/           LlmService (stub), Gemma4PromptBuilder
+│   └── local/         Room database, DAOs, entities, ObjectBoxManager (stub)
+├── domain/            Models and SearchRepository
+└── ui/                HomeScreen, HomeViewModel, theme
+docs/                  Architecture and data model notes, GitHub Pages site
+sample_documents/      Sample input
 ```
 
-For comprehensive instructions, please refer to our [Contributing Guidelines](CONTRIBUTING.md) and review our [Code of Conduct](CODE_OF_CONDUCT.md).
+## Contributing
 
----
+Contributions, bug reports, and feature requests are welcome. Good first areas are the stubbed components listed under [Project status](#project-status).
 
-## 🌍 Community & Promotion
+1. Fork the project
+2. Create a feature branch (`git checkout -b feature/my-feature`)
+3. Commit your changes (`git commit -m 'Add my feature'`)
+4. Push the branch (`git push origin feature/my-feature`)
+5. Open a pull request
 
-- Want to spread the word? Consult our [Promotion Guide](PROMOTION.md) for excellent templates tailored for Reddit, XDA, dev.to, and other platforms!
-- Stay up-to-date with the latest enhancements by visiting the [Changelog](CHANGELOG.md).
-- Explore our static web deployment on the [GitHub Pages Documentation](https://bunty615107.github.io/Private-Libratian/).
-
----
+Please read the [Contributing Guidelines](CONTRIBUTING.md) and the [Code of Conduct](CODE_OF_CONDUCT.md). See also the [Changelog](CHANGELOG.md) and the [GitHub Pages documentation](https://bunty615107.github.io/Private-Libratian/).
 
 ## License
 
-This software is distributed under the MIT License. For complete details, see the [LICENSE](LICENSE) file.
+This project is distributed under the MIT License. See [LICENSE](LICENSE).
 
----
+## Contact
 
-## 💬 Contact & Support
-
-Should you require assistance, have feedback, or wish to report a bug regarding Private-Libratian, please reach out through the following channels:
-
-- **Issue Tracker:** [Report a bug or request a feature](https://github.com/bunty615107/Private-Libratian/issues)
-- **GitHub Repository:** [Private-Libratian Source](https://github.com/bunty615107/Private-Libratian)
+- **Issues:** [Report a bug or request a feature](https://github.com/bunty615107/Private-Libratian/issues)
 - **Author:** [Abhishek Kumar Kushwaha](https://github.com/bunty615107)
-
----
-<div align="center">
-  <i>Developed with ❤️, emphasizing absolute privacy and cutting-edge local AI.</i>
-</div>
